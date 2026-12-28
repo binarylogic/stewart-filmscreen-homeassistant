@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.7](https://github.com/binarylogic/stewart-filmscreen-homeassistant/compare/v0.1.6...v0.1.7) (2026-12-28)
+
+
+### Bug Fixes
+
+* recover screen control and refresh positions once per connection ([47c6f32](https://github.com/binarylogic/stewart-filmscreen-homeassistant/commit/47c6f3278b1f32c4922b65427f16063c1140b2d2))
+
 ## [0.1.6](https://github.com/binarylogic/stewart-filmscreen-homeassistant/compare/v0.1.5...v0.1.6) (2026-04-12)
 
 
