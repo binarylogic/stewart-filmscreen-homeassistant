@@ -52,7 +52,11 @@ def mock_stewart_client() -> MagicMock:
     client.port = DEFAULT_PORT
     client.connected = True
     client.start = AsyncMock()
-    client.wait_authenticated = AsyncMock()
+
+    async def authenticate(timeout):
+        await client.register_connection_callback.call_args.args[0]("connected")
+
+    client.wait_authenticated = AsyncMock(side_effect=authenticate)
     client.stop_client = AsyncMock()
     client.register_callback = MagicMock()
     client.deregister_callback = MagicMock()

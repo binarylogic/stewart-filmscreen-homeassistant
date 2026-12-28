@@ -111,3 +111,35 @@ async def test_cover_reports_inverted_position_and_motion(
         MOTOR_A,
         COMMAND_UP,
     )
+
+
+async def test_reconnect_clears_stale_motion_and_refreshes_positions_once(
+    hass, mock_config_entry, mock_setup_entry, mock_stewart_client
+) -> None:
+    mock_config_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+    client = mock_stewart_client
+    assert client.query_position.await_count == 4
+    message = client.register_callback.call_args.args[0]
+    connection = client.register_connection_callback.call_args.args[0]
+    await message(
+        ProtocolMessage(
+            kind="event", motor=MOTOR_A, name="STATUS", value=STATUS_RETRACTING, raw=""
+        )
+    )
+    assert hass.states.get("cover.screen_motor_1").state == "opening"
+    client.connected = False
+    await connection("disconnected")
+    assert hass.states.get("cover.screen_motor_1").state == "unavailable"
+    client.connected = True
+    await connection("connected")
+    assert client.query_position.await_count == 8
+    await message(
+        ProtocolMessage(
+            kind="event", motor=MOTOR_A, name="POSITION", value="25", raw=""
+        )
+    )
+    state = hass.states.get("cover.screen_motor_1")
+    assert state.state == "open"
+    assert state.attributes["current_position"] == 75

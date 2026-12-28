@@ -44,10 +44,6 @@ class StewartFilmscreenCoordinator(DataUpdateCoordinator[StewartFilmscreenState]
             self.logger.warning(
                 "Initial Stewart Filmscreen bootstrap failed; keeping integration loaded and waiting for reconnect."
             )
-        else:
-            self._state.authenticated = True
-            self.async_set_updated_data(self._snapshot())
-            await self._async_request_positions()
 
     async def async_shutdown(self) -> None:
         if not self._running:
@@ -77,7 +73,8 @@ class StewartFilmscreenCoordinator(DataUpdateCoordinator[StewartFilmscreenState]
             self._state.authenticated = True
             await self._async_request_positions()
         elif event == "disconnected":
-            self._state.authenticated = False
+            # Position and movement from the old session are no longer authoritative.
+            self._state = StewartFilmscreenState()
         else:
             return
 
